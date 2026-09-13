@@ -62,8 +62,37 @@ module Perron
     def filename = File.basename(@file_path)
 
     def slug = Perron::Resource::Slug.new(self, frontmatter).create
+
+    def locale
+      segments = @file_path.to_s.split(File::SEPARATOR)
+      locale_names = Perron::Locales.available_locales.map(&:to_s)
+      index = segments.rindex { locale_names.include?(it) }
+
+      segments[index].to_sym if index
+    end
     alias_method :path, :slug
     alias_method :to_param, :slug
+
+    def translation_key
+      @translation_key ||= begin
+        locale_names = Perron::Locales.available_locales.map(&:to_s)
+        segments = File.expand_path(@file_path.to_s).split(File::SEPARATOR)
+        input = File.expand_path(Perron.configuration.input.to_s).split(File::SEPARATOR)
+
+        segments = segments.drop(input.length) if segments.first(input.length) == input
+
+        locale_index = segments.index { locale_names.include?(it) }
+        segments.delete_at(locale_index) if locale_index
+
+        basename = segments.pop.to_s
+        stem = Perron.configuration.allowed_extensions
+          .sort_by { it.length }
+          .reverse
+          .reduce(basename.sub(Perron::Resource::Publishable::DATE_REGEX, "")) { |name, extension| name.delete_suffix(".#{extension}") }
+
+        (segments + [stem]).join("/")
+      end
+    end
 
     def metadata
       Perron::Resource::Metadata.new(

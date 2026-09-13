@@ -33,6 +33,7 @@ Below are available settings:
 - **live_reload**; automatically reload the page on changes in development (uses the [Mata](https://github.com/Rails-Designer/mata) gem)
 - **output_server_strict**; when serving from output directory, only serve existing files (no dynamic fallback)
 - **additional_routes**: array of route helper names to include in the build beyond collections (e.g., `%w[root_path robots_path]`). Defaults to `%w[root_path]` in `:standalone` mode and `[]` in `:integrated` mode
+- **i18n.prefix_default_locale**; prefix the [default locale](/docs/internationalization/) with its locale segment, defaults to `false`
 - **allowed_extensions**; set which extensions for content files are allowed, defaults to `%w[erb md]`
 - **exclude_from_public**; exclude directories with compiled files should be excluded from `public`, defaults to `%w[assets storage]`
 - **excluded_assets**; exclude which assets shoud be excluded when compiling, defaults to `%w[action_cable actioncable actiontext activestorage rails-ujs trix turbo]`

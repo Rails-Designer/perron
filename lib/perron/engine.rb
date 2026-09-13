@@ -45,6 +45,28 @@ module Perron
       end
     end
 
+    initializer "perron.localized_root" do
+      ActiveSupport.on_load(:after_routes_loaded) do
+        next unless Perron::Locales.enabled?
+
+        routes = Rails.application.routes
+        next if routes.named_routes.key?(:localized_root)
+
+        root_route = routes.named_routes[:root]
+        controller = root_route&.defaults&.dig(:controller)
+        action = root_route&.defaults&.dig(:action)
+        next unless controller && action
+
+        routes.prepend do
+          get "/:locale", to: "#{controller}##{action}",
+            constraints: {locale: Perron::Locales.constraint},
+            as: :localized_root
+        end
+
+        Rails.application.reload_routes!
+      end
+    end
+
     initializer "perron.inflections" do
       ActiveSupport::Inflector.inflections(:en) do |inflect|
         inflect.acronym "RSS"
