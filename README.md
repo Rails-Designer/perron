@@ -18,6 +18,18 @@ Static Site Generator for Ruby on Rails. Build with Rails. Deploy static sites.
 📑 [See the docs site (built with Perron!)](https://perron.railsdesigner.com/docs/)
 
 
+## Development
+
+This project ships a dev container with Ruby, Bundler and the system dependencies installed.
+
+Open the repository in a dev container (VS Code, DevPod, JetBrains Gateway or the `devcontainer` CLI), then run:
+
+```sh
+bundle exec rake  # tests + Standard, same as CI
+bundle exec standardrb  # lint only
+```
+
+
 ## License
 
 Perron is released under the [MIT License](https://opensource.org/licenses/MIT).

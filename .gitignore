@@ -71,3 +71,7 @@ debug.log
 pkg/
 
 docs/config/master.key
+
+# Ignore local dev environment overrides
+mise.local.toml
+.devcontainer/devcontainer.local.json
