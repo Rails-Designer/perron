@@ -24,7 +24,7 @@ module Perron
         canonical: link_tag(rel: "canonical", href: @data[:canonical_url]),
 
         description: meta_tag(name: "description", content: @data[:description]),
-        article_published: meta_tag(property: "article:published_time", content: @data[:article_published_time]),
+        article_published: meta_tag(property: "article:published_time", content: @data[:article_published_time]&.iso8601),
 
         og_title: meta_tag(property: "og:title", content: @data[:og_title]),
         og_type: meta_tag(property: "og:type", content: @data[:og_type]),
