@@ -6,7 +6,7 @@ module Perron
       extend ActiveSupport::Concern
 
       def estimated_reading_time(wpm: DEFAULT_WORDS_PER_MINUTE, format: DEFAULT_FORMAT)
-        word_count = word_count_for(content)
+        word_count = self.word_count
         total_minutes = [(word_count.to_f / wpm).ceil, 1].max
 
         hours = total_minutes / 60
@@ -27,18 +27,15 @@ module Perron
       end
       alias_method :reading_time, :estimated_reading_time
 
+      # Counts Latin-script words (accents included) and numbers. Override in
+      # your resource for content in other languages.
+      def word_count
+        content.scan(WORD).size
+      end
+
       private
 
-      # Words are runs of letters, combining marks (Indic vowel signs, Arabic
-      # diacritics, Thai tone marks) and numbers, so any Unicode digit counts
-      # too (`\p{N}`). Han, Hiragana and Katakana are written without spaces,
-      # so each of those characters counts as one word.
-      CJK = /[\p{Han}\p{Hiragana}\p{Katakana}]/
-      WORD = /[\p{L}\p{M}\p{N}]+(?:['’]\p{L}+)?/
-
-      def word_count_for(text)
-        text.scan(CJK).size + text.gsub(CJK, " ").scan(WORD).size
-      end
+      WORD = /[\p{Latin}\d][\p{Latin}\p{M}\d]*(?:['’]\p{Latin}[\p{Latin}\p{M}]*)?/
 
       DEFAULT_WORDS_PER_MINUTE = 200
       DEFAULT_FORMAT = "%{minutes} min read"
