@@ -148,4 +148,29 @@ class Perron::Site::Builder::Feeds::AtomTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "escapes XML special characters in feed metadata, entry fields, tags, and URLs" do
+    directory = Rails.root.join("app/content/posts")
+    post_path = directory.join("2025-12-01-xml-escaping.md")
+    File.write(post_path, "---\ntitle: \"A & B <C>\"\ntags:\n  - \"ruby & \\\"rails\\\"\"\n---\n\nBody.\n")
+
+    resources = [Content::Post.new(post_path.to_s)]
+    builder = Perron::Site::Builder::Feeds::Atom.new(collection: @posts, resources: resources)
+
+    @posts.configuration.feeds.atom.stub(:title, "News & Updates") do
+      @posts.configuration.feeds.atom.stub(:description, "Tips < & > Tricks") do
+        @posts.configuration.feeds.atom.stub(:ref, "feed&src=atom") do
+          atom = Nokogiri::XML(builder.generate) { it.strict }.remove_namespaces!
+
+          assert_equal "News & Updates", atom.at_xpath("//feed/title").text
+          assert_equal "Tips < & > Tricks", atom.at_xpath("//feed/subtitle").text
+          assert_equal "A & B <C>", atom.at_xpath("//entry/title").text
+          assert_equal 'ruby & "rails"', atom.at_xpath("//entry/category")["term"]
+          assert_includes atom.at_xpath("//entry/link[@rel='alternate']")["href"], "ref=feed"
+        end
+      end
+    end
+  ensure
+    FileUtils.rm_f(post_path)
+  end
 end
