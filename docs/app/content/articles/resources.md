@@ -176,11 +176,15 @@ Out of the box it counts Latin-script words (accented letters included) and numb
 
 ```ruby
 class Content::Post < Perron::Resource
-  # Thai is written without spaces between words
-  def word_count
-    content.scan(/\p{Thai}/).size / 4
-  end
+  # Chinese and Japanese are written without spaces, so count characters
+  def word_count = content.scan(/[\p{Han}\p{Hiragana}\p{Katakana}]/).size
 end
+```
+
+Their readers average about 300–500 characters per minute:
+
+```erb
+<%= @resource.reading_time(wpm: 400) %>
 ```
 
 
