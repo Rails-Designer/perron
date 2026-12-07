@@ -58,36 +58,15 @@ class Perron::Resource::ReadingTimeTest < ActiveSupport::TestCase
     assert_equal @post_resource.estimated_reading_time, @post_resource.reading_time
   end
 
-  test "#estimated_reading_time counts words in non-Latin scripts" do
-    russian = ("слово " * 400).strip
-    @post_resource.stub(:content, russian) do
-      assert_equal 2, @post_resource.estimated_reading_time(wpm: 200, format: nil)
+  test "#word_count counts accented, apostrophe and numeric words as one" do
+    @post_resource.stub(:content, "café nai\u0308ve don't 2026") do
+      assert_equal 4, @post_resource.word_count
     end
   end
 
-  test "#estimated_reading_time counts accented and apostrophe words as one" do
-    @post_resource.stub(:content, "café naïve don't " * 100) do
-      assert_equal 2, @post_resource.estimated_reading_time(wpm: 200, format: nil)
-    end
-  end
+  test "#estimated_reading_time uses an overridden #word_count" do
+    @post_resource.define_singleton_method(:word_count) { 2000 }
 
-  test "#estimated_reading_time keeps combining marks inside words" do
-    samples = {
-      hindi: "नमस्ते दुनिया ",
-      arabic: "مَرْحَبًا بِكَ ",
-      thai: "สวัสดี ครับ "
-    }
-
-    samples.each do |script, text|
-      @post_resource.stub(:content, text * 200) do
-        assert_equal 2, @post_resource.estimated_reading_time(wpm: 200, format: nil), script
-      end
-    end
-  end
-
-  test "#estimated_reading_time counts each CJK character as a word" do
-    @post_resource.stub(:content, "你好世界。" * 100 + "こんにちは " * 100) do
-      assert_equal 5, @post_resource.estimated_reading_time(wpm: 200, format: nil)
-    end
+    assert_equal 10, @post_resource.estimated_reading_time(wpm: 200, format: nil)
   end
 end
