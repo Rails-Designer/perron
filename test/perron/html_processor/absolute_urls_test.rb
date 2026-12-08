@@ -69,4 +69,10 @@ class Perron::HtmlProcessor::AbsoluteUrlsTest < ActionView::TestCase
                      '<img src="http://localhost:3000/nested/photo.jpg">',
                      processed
   end
+  test 'does not modify src that has its own URI scheme' do
+    html = '<img src="data:image/png;base64,AA"><img src="HTTPS://example.com/photo.jpg">'
+    processed = process_html(html)
+
+    assert_dom_equal html, processed
+  end
 end

@@ -16,7 +16,7 @@ module Perron
       private
 
       def absolute_url?(src)
-        src.start_with?("http://", "https://", "//")
+        src.start_with?("//") || src.match?(/\A[a-z][a-z\d+\-.]*:/i)
       end
 
       def base_url
