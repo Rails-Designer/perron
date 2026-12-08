@@ -66,7 +66,15 @@ module Perron
       def records_for_ids(associated_class, ids)
         ids = Array(ids)
 
-        Perron::Relation.new(associated_class.all.select { ids.include?(it[:id]) || ids.include?(it["id"]) })
+        Perron::Relation.new(
+          associated_class.all.select do
+            if it.is_a?(Perron::Resource)
+              ids.include?(it.slug)
+            else
+              ids.include?(it[:id]) || ids.include?(it["id"])
+            end
+          end
+        )
       end
 
       def records_for_foreign_key(associated_class, association_name, **options)
