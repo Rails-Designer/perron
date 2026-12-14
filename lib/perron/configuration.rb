@@ -48,6 +48,9 @@ module Perron
       @config.sitemap.emit_priority = false
       @config.sitemap.emit_changefreq = false
 
+      @config.i18n = ActiveSupport::OrderedOptions.new
+      @config.i18n.prefix_default_locale = false
+
       @config.site_name = nil
       @config.site_description = nil
 
@@ -69,7 +72,14 @@ module Perron
     def output_server_strict = @config.fetch(:output_server_strict) { mode.standalone? }
 
     def additional_routes
-      @additional_routes || (mode.integrated? ? [] : %w[root_path])
+      routes = @additional_routes || (mode.integrated? ? [] : %w[root_path])
+
+      return routes if mode.integrated?
+      return routes unless Perron::Locales.enabled?
+      return routes unless routes.include?("root_path")
+      return routes if routes.include?("localized_root_path")
+
+      routes + %w[localized_root_path]
     end
 
     def deploy

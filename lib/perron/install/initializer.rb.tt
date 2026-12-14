@@ -10,6 +10,9 @@ Perron.configure do |config|
 
   # config.default_url_options = {host: "chirpform.com", protocol: "https", trailing_slash: true}
 
+  # Prefix the default locale in localized builds (see the internationalization docs)
+  # config.i18n.prefix_default_locale = true
+
   # The options hash is passed directly to the chosen library
   # config.markdown_options = {}
 

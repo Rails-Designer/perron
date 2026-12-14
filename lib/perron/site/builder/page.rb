@@ -15,9 +15,9 @@ module Perron
           return puts "  ❌ ERROR: No route matches '#{@path}'" unless info
 
           request = ActionDispatch::Request.new(env)
-          response = ActionDispatch::Response.new
-
           request.path_parameters = info
+
+          response = ActionDispatch::Response.new
 
           controller.dispatch(info[:action], request, response)
 
