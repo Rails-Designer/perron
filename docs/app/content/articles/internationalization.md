@@ -7,6 +7,9 @@ description: Serve translated content with locale-prefixed URLs, per-locale feed
 
 Perron can build a multilingual site. It reads Rails' own i18n configuration and treats content files in locale subdirectories as translations of the files in the collection's base directory.
 
+> [!important]
+> Internationalization is considered beta. While used in [production](https://spinalcms.com), new insights might change existing API before a new major release.
+
 
 ## Enable translations
 
