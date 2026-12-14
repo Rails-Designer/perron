@@ -57,4 +57,16 @@ class Perron::Resource::ReadingTimeTest < ActiveSupport::TestCase
   test "#reading_time is an alias for estimated_reading_time" do
     assert_equal @post_resource.estimated_reading_time, @post_resource.reading_time
   end
+
+  test "#word_count counts accented, apostrophe and numeric words as one" do
+    @post_resource.stub(:content, "café nai\u0308ve don't 2026") do
+      assert_equal 4, @post_resource.word_count
+    end
+  end
+
+  test "#estimated_reading_time uses an overridden #word_count" do
+    @post_resource.define_singleton_method(:word_count) { 2000 }
+
+    assert_equal 10, @post_resource.estimated_reading_time(wpm: 200, format: nil)
+  end
 end

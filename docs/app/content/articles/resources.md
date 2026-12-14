@@ -163,6 +163,29 @@ post.editors # => Array of Content::Data::Editor instances where id matches edit
 When `{singular_association_name}_ids` (e.g. `editor_ids`, the plural `editors_ids` also works) is present in the frontmatter, Perron uses those IDs to find the associated records. If not present, it falls back to foreign key matching (e.g., looking for `post_id` in the data records).
 
 
+## Reading time
+
+`estimated_reading_time` (alias `reading_time`) estimates how long a resource takes to read:
+```ruby
+post.reading_time # => "3 min read"
+post.reading_time(wpm: 250, format: nil) # => 2
+```
+
+Out of the box it counts Latin-script words (accented letters included) and numbers. For other languages, override `word_count` in your resource, and pass a matching `wpm`:
+```ruby
+# app/models/content/post.rb
+class Content::Post < Perron::Resource
+  # Chinese and Japanese are written without spaces, so count characters
+  def word_count = content.scan(/[\p{Han}\p{Hiragana}\p{Katakana}]/).size
+end
+```
+
+Their readers average about 300–500 characters per minute:
+```erb
+<%= @resource.reading_time(wpm: 400) %>
+```
+
+
 ## Adjacency (next/previous)
 
 Resources can navigate to adjacent resources (next/previous) in the collection:
