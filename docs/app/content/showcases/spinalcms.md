@@ -1,6 +1,6 @@
 ---
 title: Spinal CMS
-description: Minimal and beautiful CMS for static site generators, including Perron
+description: The Git-based CMS for everything you publish (with support for Perron)
 url: https://spinalcms.com
 image: /images/showcase/spinalcms.jpg
 mode: standalone
