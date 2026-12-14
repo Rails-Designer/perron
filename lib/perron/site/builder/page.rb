@@ -49,14 +49,28 @@ module Perron
         def recognize_path_with_pagination_fallback(path)
           Rails.application.routes.recognize_path(path)
         rescue ActionController::RoutingError
-          return nil unless (match = path.match(/\/(.+)\/page\/(\d+)\//))
+          path_templates.each do |template|
+            prefix, suffix = template.split(":page", 2).map { Regexp.escape(it) }
+            next unless (match = path.match(/\A(.*)#{prefix}(\d+)#{suffix}\z/))
 
-          base_path = "/#{match[1]}"
-          page_number = match[2].to_i
+            base_path = match[1].presence || "/"
 
-          Rails.application.routes.recognize_path(base_path).tap do |route_info|
-            route_info[:page] = page_number
+            begin
+              return Rails.application.routes.recognize_path(base_path).tap do |route_info|
+                route_info[:page] = match[2].to_i
+              end
+            rescue ActionController::RoutingError
+              next
+            end
           end
+
+          nil
+        end
+
+        def path_templates
+          templates = Perron::Site.collections.filter_map { it.configuration&.pagination&.path_template }
+
+          (templates | ["/page/:page/"]).sort_by { -it.length }
         end
 
         def env = Rack::MockRequest.env_for(@path, "HTTP_HOST" => Perron.configuration.default_url_options[:host])
