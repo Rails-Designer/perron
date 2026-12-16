@@ -119,4 +119,28 @@ class Perron::Site::Builder::Feeds::RssTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "escapes XML special characters in channel metadata, item fields, and URLs" do
+    directory = Rails.root.join("app/content/posts")
+    post_path = directory.join("2025-12-01-xml-escaping.md")
+    File.write(post_path, "---\ntitle: \"A & B <C>\"\n---\n\nBody.\n")
+
+    resources = [Content::Post.new(post_path.to_s)]
+    builder = Perron::Site::Builder::Feeds::Rss.new(collection: @posts, resources: resources)
+
+    @posts.configuration.feeds.rss.stub(:title, "News & Updates") do
+      @posts.configuration.feeds.rss.stub(:description, "Tips < & > Tricks") do
+        @posts.configuration.feeds.rss.stub(:ref, "feed&src=rss") do
+          rss = Nokogiri::XML(builder.generate) { it.strict }.remove_namespaces!
+
+          assert_equal "News & Updates", rss.at_xpath("//channel/title").text
+          assert_equal "Tips < & > Tricks", rss.at_xpath("//channel/description").text
+          assert_equal "A & B <C>", rss.at_xpath("//item/title").text
+          assert_includes rss.at_xpath("//item/link").text, "ref=feed"
+        end
+      end
+    end
+  ensure
+    FileUtils.rm_f(post_path)
+  end
 end

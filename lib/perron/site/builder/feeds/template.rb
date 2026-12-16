@@ -5,6 +5,8 @@ module Perron
     class Builder
       class Feeds
         module Template
+          include ERB::Util
+
           def find_template(type)
             collection_name = @collection.name.to_s.pluralize
 
