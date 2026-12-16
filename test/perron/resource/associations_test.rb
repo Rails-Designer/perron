@@ -87,6 +87,13 @@ class Perron::Resource::AssociationsTest < ActiveSupport::TestCase
     assert_equal ["Kendall"], post.editors.map(&:name)
   end
 
+  test "has_many resolves associated resources by slug when ids are in frontmatter" do
+    author = author_with_frontmatter("post_ids: [sample-post]")
+
+    assert_kind_of Perron::Relation, author.posts
+    assert_equal ["sample-post"], author.posts.map(&:slug)
+  end
+
   private
 
   def post_with_frontmatter(line)
@@ -95,6 +102,15 @@ class Perron::Resource::AssociationsTest < ActiveSupport::TestCase
       File.write(path, "---\ntitle: With editors\n#{line}\n---\n\nBody\n")
 
       Content::Post.new(path).tap { it.editors }
+    end
+  end
+
+  def author_with_frontmatter(line)
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, "custom-author.md")
+      File.write(path, "---\nname: Custom Author\n#{line}\n---\n\nBody\n")
+
+      Content::Author.new(path).tap { it.posts }
     end
   end
 end
