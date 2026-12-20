@@ -84,6 +84,15 @@ class Perron::Site::Resource::SeparatorTest < ActiveSupport::TestCase
     assert_empty separator.frontmatter.to_h
   end
 
+  def test_ignores_three_dashes_inside_a_frontmatter_value
+    content = "---\ntitle: Ruby --- a love story\ndraft: true\n---\nBody\n"
+    separator = Perron::Resource::Separator.new(content)
+
+    assert_equal "Ruby --- a love story", separator.frontmatter.title
+    assert_equal true, separator.frontmatter.draft
+    assert_equal "Body", separator.content
+  end
+
   def test_parses_mixed_types_in_frontmatter
     content = <<~CONTENT
       ---

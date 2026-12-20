@@ -18,7 +18,7 @@ module Perron
       private
 
       def parsed(content)
-        if content =~ /\A---\s*(.*?)\s*---\s*(.*)/m
+        if content =~ /\A---\s*(.*?)\s*^---\s*(.*)/m
           parsed_yaml = YAML.safe_load($1, permitted_classes: [Date, Time])
 
           if parsed_yaml.nil? || parsed_yaml.is_a?(Hash)
